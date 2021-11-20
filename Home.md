@@ -1,48 +1,76 @@
 Welcome to the indexeddb-promise wiki!
 
 ```javascript
-    class DB extends IndexedDBModel.Model {
-        //@overrides default method
-        get config() {
-          return {
-            version: 1,
-            databaseName: 'myNewDatabase',
-            tableName: 'myNewTable',
-            primaryKey: {
-              name: 'id',
-              autoIncrement: false,
-              unique: true,
-            },
-            initData: [],
-            structure: {
-              username: { unique: false, autoIncrement: false },
-              password: { unique: false, autoIncrement: false },
-              createdAt: { unique: false, autoIncrement: false },
-              updatedAt: { unique: false, autoIncrement: false },
-            },
-          };
-        }
-      }
+   import { Database } from '@n1md7/indexeddb-promise';
 
-      const db = new DB();
+interface Users {
+  id?: number;
+  username: string;
+  password: string;
+}
 
-      // add a new record
-      db.insert({
-        id: Math.random() * 10,
-        username: 'admin',
-        password: 'nimda',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      })
-        .then(function () {
-          console.info('Yay, you have saved the data.');
-        })
-        .catch(function (error) {
-          console.error(error);
-        });
+enum Priority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+}
 
-      // Get all results from the database
-      db.selectAll().then(function (results) {
-        console.log(...results);
-      });
+interface ToDos {
+  id?: number;
+  userId: number;
+  title: string;
+  description: string;
+  done: boolean;
+  priority: Priority;
+}
+
+const database = new Database<Users | ToDos>({
+  version: 2,
+  name: 'Todo-list',
+  tables: [
+    {
+      name: 'users',
+      primaryKey: {
+        name: 'id',
+        autoIncrement: true,
+        unique: true,
+      },
+      indexes: {
+        username: {
+          unique: false,
+        },
+      },
+      timestamps: true,
+    },
+    {
+      name: 'todos',
+      primaryKey: {
+        name: 'id',
+        autoIncrement: true,
+        unique: true,
+      },
+      indexes: {
+        userId: {
+          unique: true,
+        },
+      },
+      timestamps: true,
+    },
+  ],
+});
+
+(async () => {
+  const user = await database.setTable('users').insert({
+    username: 'admin',
+    password: 'admin',
+  });
+  await database.setTable('todos').insert({
+    userId: user.id,
+    title: 'Todo 1',
+    description: 'Description 1',
+    done: false,
+    priority: Priority.LOW,
+  });
+})();
+
 ```
