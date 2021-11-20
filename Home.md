@@ -1,7 +1,7 @@
 Welcome to the indexeddb-promise wiki!
 
 ```javascript
-   import { Database } from '@n1md7/indexeddb-promise';
+import { Database } from '@n1md7/indexeddb-promise';
 
 interface Users {
   id?: number;
