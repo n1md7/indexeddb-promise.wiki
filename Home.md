@@ -65,7 +65,7 @@ const database = new Database({
     username: 'admin',
     password: 'admin',
   });
-  const todo = database.useTable<ToDos>('todos');
+  const todo = database.useModel<ToDos>('todos');
   await doto.insert({
     userId: user.id,
     title: 'Todo 1',
