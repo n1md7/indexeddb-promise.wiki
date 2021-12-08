@@ -24,7 +24,7 @@ interface ToDos {
   priority: Priority;
 }
 
-const database = new Database<Users | ToDos>({
+const database = new Database({
   version: 2,
   name: 'Todo-list',
   tables: [
@@ -60,11 +60,13 @@ const database = new Database<Users | ToDos>({
 });
 
 (async () => {
-  const user = await database.setTable('users').insert({
+  const user = database.useModel<Users>('users');
+  await user.insert({
     username: 'admin',
     password: 'admin',
   });
-  await database.setTable('todos').insert({
+  const todo = database.useTable<ToDos>('todos');
+  await doto.insert({
     userId: user.id,
     title: 'Todo 1',
     description: 'Description 1',
