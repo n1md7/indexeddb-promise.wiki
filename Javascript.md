@@ -1,76 +1,45 @@
 ```javascript
-import { Database } from '@n1md7/indexeddb-promise';
-
-interface Users {
-  id?: number;
-  username: string;
-  password: string;
-}
-
-enum Priority {
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-}
-
-interface ToDos {
-  id?: number;
-  userId: number;
-  title: string;
-  description: string;
-  done: boolean;
-  priority: Priority;
-}
-
-const database = new Database({
+const db = new IndexedDB.Database({
   version: 2,
-  name: 'Todo-list',
+  name: 'boo',
   tables: [
     {
-      name: 'users',
+      name: 'myNewTable',
       primaryKey: {
         name: 'id',
         autoIncrement: true,
         unique: true,
       },
+      initData: [],
       indexes: {
-        username: {
-          unique: false,
-        },
+        roomId: {unique: false},
       },
-      timestamps: true,
-    },
-    {
-      name: 'todos',
-      primaryKey: {
-        name: 'id',
-        autoIncrement: true,
-        unique: true,
-      },
-      indexes: {
-        userId: {
-          unique: true,
-        },
-      },
-      timestamps: true,
     },
   ],
 });
 
-(async () => {
-  await database.connect();
-  const user = database.useModel<Users>('users');
-  await user.insert({
-    username: 'admin',
-    password: 'admin',
-  });
-  const todo = database.useModel<ToDos>('todos');
-  await doto.insert({
-    userId: user.id,
-    title: 'Todo 1',
-    description: 'Description 1',
-    done: false,
-    priority: Priority.LOW,
-  });
-})();
+db.connect()
+  .then(() => {
+    // add new record
+    const model = db.useModel('myNewTable');
+
+    model
+      .insert({
+        roomId: 16,
+        roomName: 'My room name',
+        comment: 'This room is awesome',
+      })
+      .then(function (data) {
+        console.info('Yay. data has been saved!', {data});
+      })
+      .catch(function (error) {
+        console.error(error);
+      });
+
+    // Get all results from DB
+    model.selectAll().then(function (results) {
+      console.log(...results);
+    });
+  })
+  .catch(console.error);
 ```
